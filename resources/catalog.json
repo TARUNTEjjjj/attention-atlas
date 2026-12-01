@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "project": "attention-atlas",
   "title": "Attention Atlas resources",
-  "fetchedAt": "2026-11-30T13:17:09.674Z",
-  "attemptedAt": "2026-11-30T13:16:57.262Z",
+  "fetchedAt": "2026-12-01T20:45:58.180Z",
+  "attemptedAt": "2026-12-01T20:45:45.444Z",
   "status": "live",
   "errors": [],
   "excludedSeeds": [],
@@ -36,20 +36,20 @@
         "opencl",
         "rust"
       ],
-      "stars": 935,
-      "forks": 67,
+      "stars": 936,
+      "forks": 68,
       "pushedAt": "2025-10-21T11:13:42.000Z",
       "license": "MIT",
       "category": "foundations",
       "sourceQuery": "topic:neural-network topic:from-scratch",
-      "fetchedAt": "2026-11-30T13:16:57.644Z",
+      "fetchedAt": "2026-12-01T20:45:45.921Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:neural-network topic:from-scratch"
       ],
-      "score": 59.6,
-      "reason": "Neural network foundations resource; 935 GitHub stars."
+      "score": 59.59,
+      "reason": "Neural network foundations resource; 936 GitHub stars."
     },
     {
       "id": 255231293,
@@ -57,20 +57,20 @@
       "url": "https://github.com/karpathy/micrograd",
       "description": "A tiny scalar-valued autograd engine and a neural net library on top of it with PyTorch-like API",
       "topics": [],
-      "stars": 19193,
-      "forks": 3051,
+      "stars": 19206,
+      "forks": 3054,
       "pushedAt": "2026-08-03T04:04:05.000Z",
       "license": "MIT",
       "category": "foundations",
       "sourceQuery": "repo:karpathy/micrograd",
-      "fetchedAt": "2026-11-30T13:17:00.003Z",
+      "fetchedAt": "2026-12-01T20:45:48.356Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:karpathy/micrograd"
       ],
-      "score": 48.95,
-      "reason": "Neural network foundations resource; 19193 GitHub stars."
+      "score": 48.93,
+      "reason": "Neural network foundations resource; 19206 GitHub stars."
     },
     {
       "id": 152166877,
@@ -97,20 +97,20 @@
         "reinforcement-learning",
         "tensorflow"
       ],
-      "stars": 30122,
+      "stars": 30126,
       "forks": 5162,
       "pushedAt": "2024-08-18T08:02:36.000Z",
       "license": null,
       "category": "foundations",
       "sourceQuery": "repo:d2l-ai/d2l-en",
-      "fetchedAt": "2026-11-30T13:17:02.391Z",
+      "fetchedAt": "2026-12-01T20:45:50.726Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:d2l-ai/d2l-en"
       ],
       "score": 25.44,
-      "reason": "Neural network foundations resource; 30122 GitHub stars."
+      "reason": "Neural network foundations resource; 30126 GitHub stars."
     },
     {
       "id": 155220641,
@@ -138,20 +138,20 @@
         "transformer",
         "vlm"
       ],
-      "stars": 169421,
-      "forks": 35340,
-      "pushedAt": "2026-11-30T13:16:01.000Z",
+      "stars": 169487,
+      "forks": 35366,
+      "pushedAt": "2026-12-01T20:08:45.000Z",
       "license": "Apache-2.0",
       "category": "attention",
       "sourceQuery": "repo:huggingface/transformers",
-      "fetchedAt": "2026-11-30T13:17:09.674Z",
+      "fetchedAt": "2026-12-01T20:45:58.180Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:huggingface/transformers"
       ],
       "score": 76.14,
-      "reason": "Transformers and attention resource; 169421 GitHub stars."
+      "reason": "Transformers and attention resource; 169487 GitHub stars."
     },
     {
       "id": 141286594,
@@ -180,20 +180,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 5713,
+      "stars": 5712,
       "forks": 1349,
       "pushedAt": "2024-01-20T16:51:04.000Z",
       "license": "MIT",
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
       "score": 61.37,
-      "reason": "Transformers and attention resource; 5713 GitHub stars."
+      "reason": "Transformers and attention resource; 5712 GitHub stars."
     },
     {
       "id": 194763635,
@@ -218,20 +218,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 16885,
+      "stars": 16891,
       "forks": 3107,
       "pushedAt": "2026-10-23T14:03:33.000Z",
       "license": null,
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
-      "score": 50.2,
-      "reason": "Transformers and attention resource; 16885 GitHub stars."
+      "score": 50.17,
+      "reason": "Transformers and attention resource; 16891 GitHub stars."
     },
     {
       "id": 164852596,
@@ -249,20 +249,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 14930,
+      "stars": 14931,
       "forks": 3914,
       "pushedAt": "2024-02-21T13:49:10.000Z",
       "license": "MIT",
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
       "score": 43.52,
-      "reason": "Transformers and attention resource; 14930 GitHub stars."
+      "reason": "Transformers and attention resource; 14931 GitHub stars."
     },
     {
       "id": 362674457,
@@ -288,20 +288,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 2873,
+      "stars": 2875,
       "forks": 402,
       "pushedAt": "2024-05-27T02:44:35.000Z",
       "license": null,
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
       "score": 40.14,
-      "reason": "Transformers and attention resource; 2873 GitHub stars."
+      "reason": "Transformers and attention resource; 2875 GitHub stars."
     },
     {
       "id": 159797814,
@@ -325,7 +325,7 @@
       "license": "MIT",
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
@@ -340,20 +340,20 @@
       "url": "https://github.com/karpathy/nanoGPT",
       "description": "The simplest, fastest repository for training/finetuning medium-sized GPTs.",
       "topics": [],
-      "stars": 65214,
-      "forks": 11219,
+      "stars": 65256,
+      "forks": 11227,
       "pushedAt": "2025-11-12T19:52:34.000Z",
       "license": "MIT",
       "category": "attention",
       "sourceQuery": "repo:karpathy/nanoGPT",
-      "fetchedAt": "2026-11-30T13:17:07.324Z",
+      "fetchedAt": "2026-12-01T20:45:55.775Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:karpathy/nanoGPT"
       ],
       "score": 28.95,
-      "reason": "Transformers and attention resource; 65214 GitHub stars."
+      "reason": "Transformers and attention resource; 65256 GitHub stars."
     },
     {
       "id": 1040481901,
@@ -378,20 +378,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 1157,
+      "stars": 1156,
       "forks": 127,
       "pushedAt": "2026-09-30T21:38:53.000Z",
       "license": null,
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
-      "score": 23.89,
-      "reason": "Transformers and attention resource; 1157 GitHub stars."
+      "score": 23.87,
+      "reason": "Transformers and attention resource; 1156 GitHub stars."
     },
     {
       "id": 545823575,
@@ -413,20 +413,20 @@
         "transformer",
         "tutorial"
       ],
-      "stars": 856,
+      "stars": 857,
       "forks": 144,
       "pushedAt": "2026-10-30T16:51:02.000Z",
       "license": "Apache-2.0",
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
-      "score": 23.89,
-      "reason": "Transformers and attention resource; 856 GitHub stars."
+      "score": 23.86,
+      "reason": "Transformers and attention resource; 857 GitHub stars."
     },
     {
       "id": 237385601,
@@ -455,20 +455,20 @@
         "tutorial",
         "yolo"
       ],
-      "stars": 2515,
+      "stars": 2514,
       "forks": 638,
       "pushedAt": "2024-06-30T16:28:31.000Z",
       "license": "Apache-2.0",
       "category": "attention",
       "sourceQuery": "topic:transformer topic:tutorial",
-      "fetchedAt": "2026-11-30T13:17:04.965Z",
+      "fetchedAt": "2026-12-01T20:45:53.328Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:transformer topic:tutorial"
       ],
-      "score": 19.93,
-      "reason": "Transformers and attention resource; 2515 GitHub stars."
+      "score": 19.92,
+      "reason": "Transformers and attention resource; 2514 GitHub stars."
     }
   ]
 }
