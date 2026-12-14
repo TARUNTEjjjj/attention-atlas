@@ -680,3 +680,37 @@ test('Storage: answers and chapters a newer release saved in another tab survive
   assert.deepEqual(JSON.parse(saved.get(STORAGE_KEY)), newer);
   otherTab({completed: [], answers: {}});
 });
+
+test('A failed retry cannot erase a newer answer when another chapter is saved', () => {
+  const [q] = quiz;
+  const correct = {[q.id]: q.answer};
+  otherTab({completed: [], answers: {[q.id]: (q.answer + 1) % q.choices.length}});
+  $('#quiz [data-question="0"]').click();
+  failingWrites(() => {
+    $('#quiz-retry').click();
+    $('[data-complete="cnn"]').click();
+  });
+  otherTab({completed: ['cnn'], answers: correct});
+  otherTab({completed: [], answers: correct});
+  assert.equal($('#quiz-retry'), null, 'the unsaved session remains available to export');
+  $('[data-complete="attention"]').click();
+  assert.deepEqual(JSON.parse(saved.get(STORAGE_KEY)), {completed: ['attention'], answers: correct});
+  assert.equal(text($('#quiz .quiz-sidebar h3')), `1 / ${quiz.length} understood`);
+  assert.equal($('[data-complete="cnn"]').getAttribute('aria-pressed'), 'false');
+  otherTab({completed: [], answers: {}});
+});
+
+test('Chapter-only sync preserves quiz focus and a quiz save picks up pending chapter edits', () => {
+  const answer = $('#quiz [data-answer]');
+  answer.focus();
+  otherTab({completed: ['rnn'], answers: {}});
+  focused(answer, 'only the progress rail changed');
+  saved.set(STORAGE_KEY, JSON.stringify({completed: ['cnn'], answers: {}}));
+  answer.click();
+  assert.equal($('[data-complete="rnn"]').getAttribute('aria-pressed'), 'false');
+  assert.equal($('[data-complete="cnn"]').getAttribute('aria-pressed'), 'true');
+  const retry = $('#quiz-retry');
+  otherTab(JSON.parse(saved.get(STORAGE_KEY)));
+  focused(retry, 'a delayed event with the same data leaves the controls in place');
+  otherTab({completed: [], answers: {}});
+});

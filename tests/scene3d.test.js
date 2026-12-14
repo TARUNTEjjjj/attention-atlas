@@ -169,3 +169,29 @@ test('scene3d: GLSL shaders contain valid WebGL2 headers and mountScene3D handle
   assert.equal(controller.getState().paused, false);
   controller.destroy();
 });
+
+test('the stage leaves native button keys alone and tears down its handlers', async () => {
+  const doc = new FakeDocument(await readFile(new URL('../index.html', import.meta.url), 'utf8'));
+  const c = mountScene3D({documentRef:doc, windowRef:{}});
+  const key = new FakeEvent('keydown', {key:' ', bubbles:true});
+  doc.getElementById('stage-step').dispatchEvent(key);
+  assert.equal(key.defaultPrevented,false);
+  const before = c.getState();
+  c.destroy();
+  doc.getElementById('stage-viewport').dispatchEvent(new FakeEvent('keydown',{key:'ArrowLeft'}));
+  doc.getElementById('stage-zoom-in').click();
+  assert.deepEqual(c.getState(),before);
+});
+
+test('plan view is stationary and arrow navigation selects a single tabbable architecture', async () => {
+  const doc = new FakeDocument(await readFile(new URL('../index.html', import.meta.url), 'utf8'));
+  const c = mountScene3D({documentRef:doc,windowRef:{}});
+  const tabs = doc.querySelectorAll('.stage-mode-btn');
+  tabs[0].dispatchEvent(new FakeEvent('keydown',{key:'ArrowLeft'}));
+  assert.equal(c.getState().mode,'attention');
+  assert.deepEqual(tabs.map(tab=>tab.tabIndex),[-1,-1,0]);
+  doc.getElementById('stage-plan').click();
+  assert.equal(c.getState().camera.pitch,Math.PI/2);
+  assert.equal(c.getState().paused,true);
+  c.destroy();
+});

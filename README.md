@@ -88,3 +88,9 @@ metadata, and cannot pass through symbolic links.
 Explore the project-specific [resource catalog](resources/README.md): curated references, star-ranked discovery, dated source metadata, cached failure recovery and an optional read-only server API. The catalog snapshot is updated manually rather than by scheduled GitHub Actions. The resource library reads the latest GitHub snapshot with a bundled offline fallback; application-code updates still follow the existing deployment process.
 
 The web resource library now checks for fresh public metadata every 15 minutes while an app tab is open and saves the latest validated collection for offline visits. It shows successful-check and source-observation dates separately, preserves good data during failures, and keeps its offline storage separate from application progress. See [resource update and offline behavior](resources/README.md#automatic-checks-and-offline-collections-in-the-web-app).
+
+## Exploring at scale
+
+Choose **Top** to hold a stationary overhead camera, then **Reset** for the initial angle. The stage suspends animation offscreen and rebuilds its GPU resources after context loss. Arrow keys switch architecture tabs. A local resource snapshot lets background checks spread over 30 seconds at launch and after each 15-minute interval. The resource explorer and manual refresh still check immediately.
+
+After building, run `node scripts/check-capacity.mjs` to exercise a compressed 25,000-visitor revalidation cycle on loopback. This verifies response integrity for warm HTML and release-marker traffic under a simulated cache policy, with at most 24 concurrent requests. It excludes cold asset downloads, external services and production CDN capacity.

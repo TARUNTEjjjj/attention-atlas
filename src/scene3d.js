@@ -103,11 +103,11 @@ function readAttn(doc, fb) {
   return { Q:isB?mm2(Q,[[1,0],[0,-1]]):Q, K:isB?mm2(K,[[0,1],[1,0]]):K, V:isB?mm2(V,[[.5,0],[0,1]]):V, tokens:fb.tokens, queryIndex:actQ?Number(actQ.dataset.query):fb.queryIndex, causal:Boolean(lab.querySelector('#causal')?.checked), scale:lab.querySelector('#scaled')?Boolean(lab.querySelector('#scaled').checked):true, temperature:Number(lab.querySelector('#temperature')?.value??1) };
 }
 
-function mountTilt(doc, isRM) {
+function mountTilt(doc, isRM, listen) {
   const cards = doc.querySelectorAll('.architecture-card, .guided-experiment');
   const clear = el => { el.classList.remove('is-tilting'); el.style.removeProperty?.('--tilt-x'); el.style.removeProperty?.('--tilt-y'); };
   for (const c of cards) {
-    c.addEventListener('pointermove', e => {
+    listen(c, 'pointermove', e => {
       if (isRM() || !c.getBoundingClientRect) return;
       const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
       const nx=clamp(((e.clientX-r.left)/r.width)*2-1,-1,1), ny=clamp(((e.clientY-r.top)/r.height)*2-1,-1,1);
@@ -115,12 +115,12 @@ function mountTilt(doc, isRM) {
       c.style.setProperty?.('--tilt-x',`${(-ny*4.5).toFixed(2)}deg`); c.style.setProperty?.('--tilt-y',`${(nx*4.5).toFixed(2)}deg`);
       c.style.setProperty?.('--sheen-x',`${(((nx+1)*.5)*100).toFixed(1)}%`); c.style.setProperty?.('--sheen-y',`${(((ny+1)*.5)*100).toFixed(1)}%`);
     });
-    for (const t of ['pointerleave','pointercancel']) c.addEventListener(t, () => clear(c));
+    for (const t of ['pointerleave','pointercancel']) listen(c, t, () => clear(c));
   }
   return () => cards.forEach(clear);
 }
 
-function mountReveals(doc, win, isRM) {
+function mountReveals(doc, win, isRM, listen) {
   const Obs = win?.IntersectionObserver ?? globalThis.IntersectionObserver;
   if (typeof Obs!=='function' || isRM()) return () => {};
   const vh=win?.innerHeight??800, pend=[];
@@ -129,9 +129,9 @@ function mountReveals(doc, win, isRM) {
   const revealAll = () => pend.forEach(s => s.classList.add('is-revealed'));
   const io = new Obs(es => { for(const e of es) if(e.isIntersecting){ e.target.classList.add('is-revealed'); io.unobserve(e.target); } }, { threshold:.06, rootMargin:'0px 0px -30px 0px' });
   pend.forEach(s => io.observe(s));
-  win?.addEventListener?.('hashchange', revealAll);
-  doc.addEventListener('click', e => { if(e.target?.closest?.('a[href]')) revealAll(); });
-  return revealAll;
+  listen(win, 'hashchange', revealAll);
+  listen(doc, 'click', e => { if(e.target?.closest?.('a[href]')) revealAll(); });
+  return () => { io.disconnect(); revealAll(); };
 }
 
 export function mountScene3D({ documentRef = globalThis.document, windowRef = globalThis.window } = {}) {
@@ -142,25 +142,54 @@ export function mountScene3D({ documentRef = globalThis.document, windowRef = gl
   let cnnSt = readCnn(documentRef, SCENE_DEFAULTS.cnn), rnnSt = readRnn(documentRef, SCENE_DEFAULTS.rnn), attnSt = readAttn(documentRef, SCENE_DEFAULTS.attention);
   const $id = id => documentRef.getElementById(id), canvas = $id('hero-3d-canvas'), vp = $id('stage-viewport');
   const badge = $id('stage-badge'), readout = $id('stage-readout'), stepBtn = $id('stage-step'), motionBtn = $id('stage-motion-toggle');
-  const hud = stage.querySelector('.stage-hud'), renderer = createWebGL2Renderer(canvas);
+  const hud = stage.querySelector('.stage-hud');
+  let renderer = createWebGL2Renderer(canvas);
+  let disposed=false, inView=true, lastStamp=null, frame=null;
+  const cleanups=[];
+  function listen(target, event, handler) {
+    if (!target?.addEventListener) return;
+    target.addEventListener(event,handler);
+    cleanups.push(()=>target.removeEventListener?.(event,handler));
+  }
   if (renderer) { stage.classList.add('has-webgl2'); if (hud) hud.hidden = false; }
 
   const STEPS = { cnn:'Next window', rnn:'Decay ↔ Growth', attention:'Next query' };
   const BADGES = { cnn:'CNN · 3×3 KERNEL', rnn:'RNN · HELIX FLOW', attention:'ATTENTION · SOFTMAX' };
 
-  function drawFrame() {
+  function drawFrame(animateOnly=false) {
+    if (disposed) return;
     const sc = mode==='cnn' ? buildCnnVolumeScene(cnnSt) : mode==='rnn' ? buildRnnHelixScene({...rnnSt,time}) : buildAttentionManifoldScene({...attnSt,time});
-    for (const b of stage.querySelectorAll('.stage-mode-btn')) b.setAttribute('aria-selected', String(b.dataset.mode===mode));
+    if (!animateOnly) {
+      for (const b of stage.querySelectorAll('.stage-mode-btn')) {
+        b.setAttribute('aria-selected', String(b.dataset.mode===mode));
+        b.tabIndex=b.dataset.mode===mode ? 0 : -1;
+      }
     if (badge) badge.textContent=BADGES[mode]; if (stepBtn) stepBtn.textContent=STEPS[mode]; if (readout) readout.textContent=sc.readout;
     if (motionBtn) { motionBtn.setAttribute('aria-pressed',String(paused)); motionBtn.textContent=paused?'Resume':'Pause'; motionBtn.setAttribute('aria-label',paused?'Resume 3D motion':'Pause 3D motion'); }
-    if (renderer) renderer.render(sc, cam, time, Math.min(windowRef?.devicePixelRatio||1, 2));
+    }
+    if (renderer && inView && !documentRef.hidden) renderer.render(sc, cam, time, Math.min(windowRef?.devicePixelRatio||1, 2));
     return sc;
   }
   const setMode = m => { if(['cnn','rnn','attention'].includes(m)){ mode=m; drawFrame(); } };
-  const setPaused = p => { paused=Boolean(p); if(paused){ cam.velYaw=0; cam.velPitch=0; } drawFrame(); };
+  const setPaused = p => { paused=Boolean(p); if(paused){ cam.velYaw=0; cam.velPitch=0; } drawFrame(); schedule(); };
 
-  for (const b of stage.querySelectorAll('.stage-mode-btn')) b.addEventListener('click', () => setMode(b.dataset.mode));
-  stepBtn?.addEventListener('click', () => {
+  const tabs = [...stage.querySelectorAll('.stage-mode-btn')];
+  for (const [index,b] of tabs.entries()) {
+    listen(b,'click',()=>setMode(b.dataset.mode));
+    listen(b,'keydown',event=>{
+      const next={ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:tabs.length-1}[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      const tab=tabs[(next+tabs.length)%tabs.length];
+      setMode(tab.dataset.mode);
+      tab.focus();
+    });
+  }
+  listen($id('stage-plan'), 'click', () => {
+    cam = {...DEFAULT_CAM,yaw:0,pitch:Math.PI/2};
+    setPaused(true);
+  });
+  listen(stepBtn, 'click', () => {
     if (mode==='cnn') {
       const cs=[...documentRef.querySelectorAll('#cnn-lab [data-output]')];
       if(cs.length) cs[(cs.findIndex(el=>el.classList.contains('active'))+1)%cs.length].click(); else { cnnSt={...cnnSt,focusCol:(cnnSt.focusCol+1)%3}; drawFrame(); }
@@ -174,20 +203,20 @@ export function mountScene3D({ documentRef = globalThis.document, windowRef = gl
     }
   });
 
-  $id('stage-zoom-in')?.addEventListener('click', () => { cam.distance=clamp(cam.distance-.45,2.8,9); drawFrame(); });
-  $id('stage-zoom-out')?.addEventListener('click', () => { cam.distance=clamp(cam.distance+.45,2.8,9); drawFrame(); });
-  $id('stage-reset')?.addEventListener('click', () => { cam={...DEFAULT_CAM,velYaw:0,velPitch:0}; drawFrame(); });
-  motionBtn?.addEventListener('click', () => setPaused(!paused));
+  listen($id('stage-zoom-in'), 'click', () => { cam.distance=clamp(cam.distance-.45,2.8,9); drawFrame(); });
+  listen($id('stage-zoom-out'), 'click', () => { cam.distance=clamp(cam.distance+.45,2.8,9); drawFrame(); });
+  listen($id('stage-reset'), 'click', () => { cam={...DEFAULT_CAM,velYaw:0,velPitch:0}; drawFrame(); });
+  listen(motionBtn, 'click', () => setPaused(!paused));
 
   if (vp) {
     let drag=false, lx=0, ly=0;
-    vp.addEventListener('pointerdown', e => { if(e.target?.closest?.('button'))return; drag=true; lx=e.clientX??0; ly=e.clientY??0; cam.velYaw=0; cam.velPitch=0; vp.setPointerCapture?.(e.pointerId); });
-    vp.addEventListener('pointermove', e => {
+    listen(vp, 'pointerdown', e => { if(e.target?.closest?.('button'))return; drag=true; lx=e.clientX??0; ly=e.clientY??0; cam.velYaw=0; cam.velPitch=0; vp.setPointerCapture?.(e.pointerId); });
+    listen(vp, 'pointermove', e => {
       if(!drag)return; const dx=(e.clientX??0)-lx, dy=(e.clientY??0)-ly; lx=e.clientX??0; ly=e.clientY??0;
       cam.yaw-=dx*.008; cam.pitch=clamp(cam.pitch+dy*.007,-1.25,1.25);
       if(!paused&&!isRM()){ cam.velYaw=-dx*.004; cam.velPitch=dy*.0035; } drawFrame();
     });
-    for (const t of ['pointerup','pointercancel']) vp.addEventListener(t, () => { drag=false; });
+    for (const t of ['pointerup','pointercancel']) listen(vp, t, () => { drag=false; });
     const keys = {
       ArrowLeft:()=>{cam.yaw-=.14;}, ArrowRight:()=>{cam.yaw+=.14;},
       ArrowUp:()=>{cam.pitch=clamp(cam.pitch+.12,-1.25,1.25);}, ArrowDown:()=>{cam.pitch=clamp(cam.pitch-.12,-1.25,1.25);},
@@ -195,25 +224,72 @@ export function mountScene3D({ documentRef = globalThis.document, windowRef = gl
       '-':()=>{cam.distance=clamp(cam.distance+.45,2.8,9);}, '_':()=>{cam.distance=clamp(cam.distance+.45,2.8,9);},
       r:()=>{cam={...DEFAULT_CAM,velYaw:0,velPitch:0};}, R:()=>{cam={...DEFAULT_CAM,velYaw:0,velPitch:0};}, ' ':()=>setPaused(!paused),
     };
-    vp.addEventListener('keydown', e => { if(keys[e.key]){ e.preventDefault(); keys[e.key](); if(e.key!==' ')drawFrame(); } });
+    listen(vp, 'keydown', e => { if(!e.ctrlKey && !e.metaKey && !e.altKey && !e.target?.closest?.('button') && Object.hasOwn(keys,e.key)){ e.preventDefault(); keys[e.key](); if(e.key!==' ')drawFrame(); } });
   }
 
   for (const [id,lm,rd] of [['cnn-lab','cnn',()=>{cnnSt=readCnn(documentRef,cnnSt);}],['rnn-lab','rnn',()=>{rnnSt=readRnn(documentRef,rnnSt);}],['attention-lab','attention',()=>{attnSt=readAttn(documentRef,attnSt);}]]) {
-    const el=$id(id); if(el) for(const evt of ['click','input','change']) el.addEventListener(evt, ()=>{ rd(); mode=lm; drawFrame(); });
+    const el=$id(id); if(el) for(const evt of ['click','input','change']) listen(el, evt, ()=>{ rd(); mode=lm; drawFrame(); });
   }
 
   const RO = windowRef?.ResizeObserver ?? globalThis.ResizeObserver;
   const ro = typeof RO==='function'&&vp&&renderer ? new RO(()=>drawFrame()) : null; ro?.observe(vp);
-  const clearTilt=mountTilt(documentRef,isRM), revealAll=mountReveals(documentRef,windowRef,isRM);
-  mq?.addEventListener?.('change', () => { if(isRM()){ clearTilt(); revealAll(); time=0; setPaused(true); } });
+  const clearTilt=mountTilt(documentRef,isRM,listen), revealAll=mountReveals(documentRef,windowRef,isRM,listen);
+  listen(mq, 'change', () => { if(isRM()){ clearTilt(); revealAll(); time=0; setPaused(true); } });
 
-  let rafId=0, lastStamp=0;
-  const raf=windowRef?.requestAnimationFrame, cancelRaf=windowRef?.cancelAnimationFrame;
-  function tick(stamp) {
-    if (!lastStamp) lastStamp=stamp; const dt=Math.min((stamp-lastStamp)/1000,.05); lastStamp=stamp;
-    if (!paused&&!isRM()) { time+=dt; cam.yaw+=.14*dt+cam.velYaw; cam.pitch=clamp(cam.pitch+cam.velPitch,-1.25,1.25); const d=Math.exp(-6.5*dt); cam.velYaw*=d; cam.velPitch*=d; drawFrame(); }
-    if (typeof raf==='function') rafId=raf(tick);
+  // A paused or hidden stage should not wake the browser, even on a 120 Hz display.
+  function schedule() {
+    if (!renderer || disposed || paused || documentRef.hidden || !inView) {
+      if (frame !== null) windowRef?.cancelAnimationFrame?.(frame);
+      frame = lastStamp = null;
+    } else if (frame === null) frame = windowRef?.requestAnimationFrame?.(tick) ?? null;
   }
-  drawFrame(); if (renderer && typeof raf==='function') rafId=raf(tick);
-  return { getState:()=>({mode,paused,camera:{...cam},time}), setMode, setPaused, destroy:()=>{ if(rafId&&typeof cancelRaf==='function')cancelRaf(rafId); ro?.disconnect(); renderer?.dispose(); } };
+  function tick(stamp) {
+    frame = null;
+    if (disposed) return;
+    const dt = Math.min((stamp - (lastStamp ?? stamp))/1000,.05);
+    lastStamp = stamp;
+    time += dt;
+    cam.yaw += .14*dt + cam.velYaw;
+    cam.pitch = clamp(cam.pitch+cam.velPitch,-1.25,1.25);
+    const damping = Math.exp(-6.5*dt);
+    cam.velYaw *= damping;
+    cam.velPitch *= damping;
+    // The live region and controls describe the model, not the camera.
+    drawFrame(true);
+    schedule();
+  }
+  const refresh = () => { schedule(); if (inView && !documentRef.hidden) drawFrame(); };
+  const observer = renderer && windowRef?.IntersectionObserver ? new windowRef.IntersectionObserver(entries=>{
+    inView = entries.at(-1)?.isIntersecting ?? false;
+    refresh();
+  }) : null;
+  observer?.observe(vp);
+  listen(documentRef,'visibilitychange',refresh);
+  listen(canvas,'webglcontextlost',event=>{
+    event.preventDefault();
+    renderer=null;
+    stage.classList.remove('has-webgl2');
+    if (hud) hud.hidden=true;
+    schedule();
+  });
+  listen(canvas,'webglcontextrestored',()=>{
+    renderer=createWebGL2Renderer(canvas);
+    if (renderer) {
+      stage.classList.add('has-webgl2');
+      if (hud) hud.hidden=false;
+      refresh();
+    }
+  });
+  refresh();
+  return {getState:()=>({mode,paused,camera:{...cam},time}), setMode, setPaused, destroy(){
+    if (disposed) return;
+    disposed=true;
+    schedule();
+    for (const remove of cleanups) remove();
+    observer?.disconnect();
+    ro?.disconnect();
+    clearTilt();
+    revealAll();
+    renderer?.dispose();
+  }};
 }

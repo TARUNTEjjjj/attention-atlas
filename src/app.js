@@ -30,7 +30,23 @@ mountScene3D({documentRef:document,windowRef:window});
 // at further down. The notes go when a save works.
 function storageStatus(message=available?'Progress is saved on this browser only.':'Browser storage is unavailable or unreadable. You can still use every lab and export progress for this session.'){const status=$('#storage-status');if(!available&&status.textContent!==message)$('.privacy-details').open=true;status.textContent=message;$('#storage-warning').hidden=available;if(available)document.querySelectorAll('[data-not-saved]').forEach(note=>{note.hidden=true;});}
 function disarmReset(){resetArmed=false;$('#reset-progress').textContent='Reset local progress';}
-function persist({near,...options}={}){disarmReset();const result=commitProgress(storage,storedProgress,progress,quiz,{...options,changed});progress=result.data;available=result.available;unsaved=!available;if(available){storedProgress=seenProgress=normalizeProgress(progress,quiz);changed={completed:new Set(),answers:new Set()};}storageStatus();if(!available&&near)$(`[data-not-saved="${near}"]`).hidden=false;}
+const answersDiffer=(a,b)=>quiz.some(({id})=>a.answers[id]!==b.answers[id]);
+const marksDiffer=(a,b)=>CHAPTERS.some(id=>a.completed.includes(id)!==b.completed.includes(id));
+function persist({near,...options}={}){
+ disarmReset();
+ const local=progress;
+ const result=commitProgress(storage,storedProgress,local,quiz,{...options,changed});
+ progress=result.data;available=result.available;unsaved=!available;
+ if(available){
+  storedProgress=seenProgress=normalizeProgress(progress,quiz);
+  changed={completed:new Set(),answers:new Set()};
+  // A successful save may pick up edits before their storage event arrives. The caller
+  // redraws the control it edited, so update the other panel here only if it changed.
+  if(near==='quiz' && marksDiffer(local,progress))renderProgress();
+  if(near && near!=='quiz' && answersDiffer(local,progress))renderQuiz($('#quiz').contains(document.activeElement));
+ }
+ storageStatus();if(!available&&near)$(`[data-not-saved="${near}"]`).hidden=false;
+}
 function renderProgress(){
   $('#progress-summary').textContent=`${progress.completed.length} of ${CHAPTERS.length} explored`;
   $('#progress-dots').innerHTML=CHAPTERS.map(id=>`<a href="#${id}" class="${progress.completed.includes(id)?'done':''}" aria-label="${id}: ${progress.completed.includes(id)?'explored':'not marked explored'}"></a>`).join('');
@@ -67,11 +83,21 @@ subscribeProgressChanges(window,storage,quiz,next=>{
  // Keep an unsaved session after quota/permission errors. Its next successful
  // action is rebased against current storage instead of erasing either copy.
  if(unsaved){
-  // What the other tab has just changed is newer than anything set here before it: it is no longer forced over it.
-  for(const id of CHAPTERS)if(seenProgress.completed.includes(id)!==next.completed.includes(id))changed.completed.delete(id);
-  for(const q of quiz)if(seenProgress.answers[q.id]!==next.answers[q.id])changed.answers.delete(q.id);
+  // Keep the local copy exportable. For a conflict, also advance the comparison baseline
+  // to that local value, or commitProgress would silently replay the older edit as a diff.
+  for(const id of CHAPTERS)if(seenProgress.completed.includes(id)!==next.completed.includes(id)){
+   changed.completed.delete(id);
+   storedProgress.completed=storedProgress.completed.filter(mark=>mark!==id);
+   if(progress.completed.includes(id))storedProgress.completed.push(id);
+  }
+  for(const {id} of quiz)if(seenProgress.answers[id]!==next.answers[id]){
+   changed.answers.delete(id);
+   storedProgress.answers[id]=progress.answers[id];
+  }
   seenProgress=next;storageStatus('Another tab updated saved progress. Your unsaved work remains here; export it before leaving.');return;}
- const focusQuestion=$('#quiz').contains(document.activeElement);
+ const previous=progress;
  progress=next;storedProgress=seenProgress=normalizeProgress(next,quiz);available=true;disarmReset();
- renderProgress();renderQuiz(focusQuestion);storageStatus();
+ if(marksDiffer(previous,next))renderProgress();
+ if(answersDiffer(previous,next))renderQuiz($('#quiz').contains(document.activeElement));
+ storageStatus();
 },()=>{available=false;storageStatus();});
